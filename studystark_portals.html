@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StudyStark Flow — Portals</title>
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --bg2: #081226;
+      --accent-a: #00c6ff;
+      --accent-b: #6d28d9;
+      --glass: rgba(255,255,255,0.06);
+      --text: #eef2ff;
+    }
+    .theme-red { --accent-a: #ff4b5c; --accent-b: #ff7a59; }
+    .theme-green { --accent-a: #22c55e; --accent-b: #06b6d4; }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+      gap:28px;
+      overflow:hidden;
+    }
+
+    .bg-blob { position:absolute; filter: blur(62px) saturate(120%); opacity:0.6; pointer-events:none; mix-blend-mode: screen; will-change: transform, opacity; }
+    .blob-a{ width:520px; height:520px; background: radial-gradient(circle at 30% 30%, rgba(0,198,255,0.28), rgba(0,198,255,0.08) 40%, transparent 60%); left:-12%; top:-18%; animation: floatA 12s ease-in-out infinite; }
+    .blob-b{ width:420px; height:420px; background: radial-gradient(circle at 70% 70%, rgba(109,40,217,0.22), rgba(109,40,217,0.06) 40%, transparent 60%); right:-6%; bottom:-14%; animation: floatB 14s ease-in-out infinite; opacity:0.75; }
+
+    @keyframes floatA { 0% { transform: translateY(0) translateX(0) rotate(0deg) scale(1); } 50% { transform: translateY(-28px) translateX(20px) rotate(6deg) scale(1.03); } 100% { transform: translateY(0) translateX(0) rotate(0deg) scale(1); } }
+    @keyframes floatB { 0% { transform: translateY(0) translateX(0) rotate(0deg) scale(1); } 50% { transform: translateY(22px) translateX(-12px) rotate(-5deg) scale(0.98); } 100% { transform: translateY(0) translateX(0) rotate(0deg) scale(1); } }
+
+    .stars { position:absolute; inset:0; pointer-events:none; background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.08) 1px, transparent 1px), radial-gradient(circle at 70% 40%, rgba(255,255,255,0.06) 1px, transparent 1px), radial-gradient(circle at 30% 80%, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 100% 100%; opacity: 0.6; mix-blend-mode: screen; animation: twinkle 6s linear infinite; }
+    @keyframes twinkle { 0%,100%{opacity:0.55} 50%{opacity:0.85} }
+
+    .card { position:relative; width:100%; max-width:520px; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border-radius: 18px; padding:28px; box-shadow: 0 10px 40px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02); backdrop-filter: blur(10px) saturate(120%); border: 1px solid rgba(255,255,255,0.04); z-index:2; overflow:hidden; }
+
+    .heading { display:flex; gap:12px; align-items:center; justify-content:center; flex-direction:column; margin-bottom:14px; text-align:center; }
+    .heading h1{ margin:0; font-size:22px; letter-spacing:0.2px; font-weight:700; color:var(--text); }
+    .heading p{ margin:6px 0 0; color: rgba(255,255,255,0.78); font-size:13px; }
+
+    .controls { display:flex; gap:8px; justify-content:center; margin-bottom:8px; }
+
+    .theme-btn { background:transparent; border:1px solid rgba(255,255,255,0.06); color:rgba(255,255,255,0.9); padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600; font-size:13px; transition:transform .15s ease, box-shadow .15s ease; }
+    .theme-btn:hover { transform:translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+    .theme-btn.active { box-shadow: 0 10px 30px rgba(0,0,0,0.45); border-color: rgba(255,255,255,0.12); }
+
+    .btn-grid{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:6px; }
+    .portal-btn{ display:inline-flex; align-items:center; justify-content:flex-start; gap:12px; padding:14px 16px; font-size:16px; font-weight:700; color:white; border-radius:12px; border:none; cursor:pointer; background: linear-gradient(90deg, rgba(0,198,255,0.12), rgba(109,40,217,0.12)); position:relative; overflow:visible; transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease; text-decoration:none; box-shadow: 0 6px 22px rgba(13,27,54,0.55); }
+    .portal-btn:hover{ transform: translateY(-6px) scale(1.01); box-shadow: 0 18px 40px rgba(0,140,255,0.18); }
+    .portal-btn:active{ transform: translateY(-2px) scale(.995); }
+
+    .portal-btn::before{ content:""; position:absolute; inset:0; margin:-1px; border-radius:12px; background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); z-index:0; filter: blur(10px); opacity:0.5; transition: opacity .25s ease, transform .25s ease; transform: scale(1); }
+    .portal-label{ position:relative; z-index:2; display:flex; align-items:center; gap:10px; }
+    .portal-desc{ font-size:12px; color:rgba(255,255,255,0.8); margin-top:8px; text-align:center; }
+
+    .icon { width:20px; height:20px; display:inline-block; flex:0 0 20px; }
+
+    .footer { font-size:14px; color:rgba(255,255,255,0.95); text-align:center; z-index:2; }
+    .heart { color:#ff4b5c; margin:0 6px; font-weight:700; }
+
+    @media (min-width:720px){ .btn-grid{ grid-template-columns: 1fr 1fr; gap:14px; } }
+
+    @media (prefers-reduced-motion: reduce){ .blob-a, .blob-b, .stars, .portal-btn, .theme-btn { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="bg-blob blob-a" aria-hidden="true"></div>
+  <div class="bg-blob blob-b" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+
+  <main class="card" role="main" aria-labelledby="title">
+    <div class="heading">
+      <h1 id="title">✨ Choose Your Portal</h1>
+      <p>Fast links — open in a new tab</p>
+
+      <div class="controls" role="toolbar" aria-label="Theme switcher">
+        <button class="theme-btn active" data-theme="default" aria-pressed="true">Default</button>
+        <button class="theme-btn" data-theme="red" aria-pressed="false">Red</button>
+        <button class="theme-btn" data-theme="green" aria-pressed="false">Green</button>
+      </div>
+    </div>
+
+    <div class="btn-grid" role="navigation" aria-label="portal links">
+      <a class="portal-btn" href="http://learn-pulse-nxt.onrender.com" target="_blank" rel="noopener noreferrer" aria-label="Next Toppers - opens in new tab">
+        <span class="portal-label">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L12 12" stroke="white" stroke-width="1.6" stroke-linecap="round"/><path d="M6 8L12 2 18 8" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 22L18 22" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Next Toppers
+        </span>
+      </a>
+
+      <a class="portal-btn" href="http://vip-salway.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="Selection Way - opens in new tab">
+        <span class="portal-label">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3 12h18" stroke="white" stroke-width="1.6" stroke-linecap="round"/><path d="M3 6h18" stroke="white" stroke-width="1.6" stroke-linecap="round"/><path d="M3 18h12" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Selection Way
+        </span>
+      </a>
+
+      <a class="portal-btn" href="https://vipcds.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="CDS Journey - opens in new tab">
+        <span class="portal-label">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3" stroke="white" stroke-width="1.6"/><path d="M5 20c2-4 6-6 7-6s5 2 7 6" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          CDS Journey
+        </span>
+      </a>
+
+      <a class="portal-btn" href="https://studyuk.site" target="_blank" rel="noopener noreferrer" aria-label="Unacademy - opens in new tab">
+        <span class="portal-label">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l8 4-8 4-8-4 8-4z" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11v6c0 1.1.9 2 2 2h12" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Unacademy
+        </span>
+      </a>
+    </div>
+
+    <div class="portal-desc" aria-hidden="true">Tap any card to open the portal in a new tab</div>
+  </main>
+
+  <div class="footer" role="contentinfo">
+    Made with <span class="heart">❤️</span> by <strong>AZ Mods Adda</strong>
+  </div>
+
+  <script>
+    (function(){
+      const root = document.documentElement;
+      const body = document.body;
+      const themeButtons = document.querySelectorAll('.theme-btn');
+
+      function setTheme(name){
+        body.classList.remove('theme-red','theme-green');
+        themeButtons.forEach(b=> { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+        if(name === 'red'){ body.classList.add('theme-red'); document.querySelector('.theme-btn[data-theme="red"]').classList.add('active'); document.querySelector('.theme-btn[data-theme="red"]').setAttribute('aria-pressed','true'); }
+        else if(name === 'green'){ body.classList.add('theme-green'); document.querySelector('.theme-btn[data-theme="green"]').classList.add('active'); document.querySelector('.theme-btn[data-theme="green"]').setAttribute('aria-pressed','true'); }
+        else { document.querySelector('.theme-btn[data-theme="default"]').classList.add('active'); document.querySelector('.theme-btn[data-theme="default"]').setAttribute('aria-pressed','true'); }
+      }
+
+      themeButtons.forEach(btn=>{
+        btn.addEventListener('click', ()=> {
+          const t = btn.getAttribute('data-theme');
+          setTheme(t === 'default' ? 'default' : t);
+        });
+      });
+
+      // remember user preference in session
+      const saved = sessionStorage.getItem('sst_theme');
+      if(saved) setTheme(saved); else setTheme('default');
+      themeButtons.forEach(btn=> btn.addEventListener('click', ()=> sessionStorage.setItem('sst_theme', btn.getAttribute('data-theme')) ));
+
+      // Accessibility: open links with Enter when focused
+      document.querySelectorAll('.portal-btn').forEach(a=>{
+        a.addEventListener('keydown', (e)=> { if(e.key === 'Enter') a.click(); });
+      });
+    })();
+  </script>
+</body>
+</html>
